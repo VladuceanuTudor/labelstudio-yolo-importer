@@ -92,8 +92,42 @@ After you create the account the script continues automatically — no further m
 6. **Converts each YOLO annotation** file — translating normalized center-based coordinates `(cx, cy, w, h)` into Label Studio's top-left percentage format `(x%, y%, w%, h%)`.
 7. **Imports tasks** in batches of 50 via the Label Studio REST API.
 
+## Exporting back to YOLO
+
+After reviewing and submitting annotations in Label Studio, run the export script to write the verified bounding boxes back to the `labels/` directory:
+
+```bash
+# Preview what would be written without changing any files
+python3 export_from_labelstudio.py --dry-run
+
+# Export all submitted annotations
+python3 export_from_labelstudio.py
+```
+
+Only tasks on which you clicked **Submit** are exported. Empty tasks (all boxes deleted) produce an empty `.txt` file, which is valid in YOLO format.
+
+## Re-reviewing an existing project
+
+If you imported a dataset but want to review every task from scratch (e.g. annotations were imported as already-completed instead of as pre-annotations), use the reset script:
+
+```bash
+python3 reset_to_review.py
+```
+
+This converts all existing annotations to pre-annotations (so the bounding boxes are still visible as suggestions), resets every task to unlabeled, and makes the **Submit** button available again on all tasks. Refresh Label Studio in the browser after running it.
+
+## Full workflow
+
+```
+import_to_labelstudio.py      # import YOLO dataset → Label Studio project
+        ↓
+   Label Studio UI             # review each image, adjust boxes, click Submit
+        ↓
+export_from_labelstudio.py    # write verified annotations back to labels/
+```
+
 ## Notes
 
-- The script modifies Label Studio's local SQLite database only to enable legacy token authentication. It does not change any project data or user settings.
+- The import script modifies Label Studio's local SQLite database only to enable legacy token authentication. It does not change any project data or user settings.
 - Images are served from their original location on disk. Moving or renaming the dataset folder after import will break the image paths inside Label Studio.
 - Label Studio is kept running after import. Press `Ctrl+C` in the terminal to stop it (only if the script started it; an already-running instance is left untouched).

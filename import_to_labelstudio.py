@@ -326,7 +326,7 @@ def yolo_to_ls_task(image_path: Path, label_path: Path, class_names: dict) -> di
 
     return {
         "data": {"image": f"/data/local-files/?d={image_path}"},
-        "annotations": [{"result": results}] if results else [],
+        "predictions": [{"result": results, "score": 0.0, "model_version": "yolo"}] if results else [],
     }
 
 
